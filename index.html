@@ -73,13 +73,14 @@
       <li>Selecting an audio track</li>
       <li>Managing playback of the selected track</li>
     </ol>
+    <p>And I want to make sure this UI conforms to the principles of good UI. I will make a bold assumption and say, that if I start at OK interface, and then make every incremental improvement in accordance to the rules we learned in the course, the final UI will be at least OK. I will also make sure to document every step of the process, so you can see how the UI evolved.</p>
   </section>
 
   <hr />
 
   <!-- ── Iteration I ── -->
   <section>
-    <h2>Iteration I: everything in one window</h2>
+    <h2>Initial layout</h2>
     <p>Let's start. There is a working convention for option 1: a vertical list arranged alphabetically by track name. The user can scroll it and tap to select a track. There is also a working convention for option 2: the playback scheme I attached in the proposal. Finally, there are four technical UI options that need to be implemented: a button to rescan the library, a button to insert a track into the library, the device name (the library is synced across devices) and the path to the library folder.</p>
     <p>I will start with the dumb option and arrange everything in the same window:</p>
     <ul class="cs-list">
@@ -105,7 +106,7 @@
 
   <!-- ── Iteration II ── -->
   <section>
-    <h2>Iteration II: hide the technical stuff</h2>
+    <h2>Divide content into different UI surfaces</h2>
     <p>The user's attention is a limited resource. None of the technical UI options need to be displayed all the time, so I hid them in a toggleable menu at the top.</p>
 
     <div class="shots">
@@ -124,7 +125,7 @@
 
   <!-- ── Iteration III ── -->
   <section>
-    <h2>Iteration III: feedback and responsiveness</h2>
+    <h2>Feedback and responsiveness</h2>
     <p>The sliders for time and volume adjustment responded poorly, which violates the cognitive principle of feedback (feedback is important and good). They snapped back and did not allow precise control. I fixed that.</p>
     <p>There is also a sidebar for library navigation that can minimize and maximize itself. Its transition felt too slow, which is bad for feedback. I want the user to have a smooth experience, so I sped it up.</p>
   </section>
@@ -133,7 +134,7 @@
 
   <!-- ── Iteration IV ── -->
   <section>
-    <h2>Iteration IV: search</h2>
+    <h2>Search functionality</h2>
     <p>The last functional element is a search bar. I feel this element is essential, because it significantly improves navigation in a large library.</p>
     <p>The search bar would fit perfectly at the very top, but that spot is already occupied by the settings. I could put them together, but I think the user would be overwhelmed by having both a search bar and settings in one place. So the search bar now lives at the top, and pressing the settings button opens a new window where all settings can live in peace.</p>
 
@@ -166,7 +167,7 @@
 
   <!-- ── Iteration V ── -->
   <section>
-    <h2>Iteration V: visual design</h2>
+    <h2>Visual design</h2>
     <p>With the technical stuff out of the way, let's sprinkle some design on top. I want UI elements to be easily distinguishable but not overwhelming.</p>
     <p>I have to admit, softening the angles makes the UI look way better. Compare this and that:</p>
 
@@ -197,6 +198,12 @@
         <figcaption>After: new transition</figcaption>
       </figure>
     </div>
+  </section>
+
+  <section>
+    <h2 TODOs>TODOs</h2>
+    <ul class="cs-list">
+      <p> I still need to do a bunch of things. First, I want to finish technical detail and include another UI element, video playback. Second, I want to add color themes, based on the color rules we have covered in class. Lastly, I want to ensure accesibility, starting from fonts and colors. I also need to make this app work on Mac or IOS, aswel as provide installation instructions</p>
   </section>
 
   <dialog id="lightbox" aria-label="Enlarged view">
