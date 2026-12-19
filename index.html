@@ -25,13 +25,44 @@
       .shots figure, .shots figure.phone { flex: none; width: 100%; }
       .shots figure.phone { width: 62%; align-self: center; }
     }
+    .cs-meta a { color: #777; text-decoration: none; }
+    .cs-meta a:hover { color: #1a1a1a; text-decoration: underline; }
+
+    /* Enlarge-on-click */
+    .shots img { cursor: zoom-in; }
+    .shots figure.has-video { position: relative; }
+    .expand {
+      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px;
+      display: grid; place-items: center; border: none; border-radius: 8px;
+      background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; opacity: .85;
+      transition: opacity .15s;
+    }
+    .expand:hover, .expand:focus-visible { opacity: 1; }
+    dialog#lightbox {
+      /* styles.css zeroes margins, which would stop the dialog centering */
+      margin: auto; padding: 0; border: none; background: transparent;
+      max-width: 96vw; max-height: 96vh; overflow: visible;
+    }
+    dialog#lightbox::backdrop { background: rgba(0, 0, 0, .85); }
+    #lightbox .lb-body { display: flex; justify-content: center; }
+    #lightbox img, #lightbox video {
+      display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto;
+      border-radius: 10px; cursor: zoom-out;
+    }
+    #lightbox video { cursor: auto; }
+    .lb-close {
+      position: fixed; top: 14px; right: 18px; width: 38px; height: 38px;
+      border: none; border-radius: 50%; background: rgba(255, 255, 255, .15);
+      color: #fff; font-size: 24px; line-height: 1; cursor: pointer;
+    }
+    .lb-close:hover { background: rgba(255, 255, 255, .3); }
   </style>
 </head>
 <body>
 
   <section class="skills-page-header">
     <h1>Music Library UI</h1>
-    <p class="cs-meta">Five iterations of a music player interface</p>
+    <p class="cs-meta"><a href="https://github.com/GreenCurve/MusicLib" target="_blank" rel="noopener">github.com/GreenCurve/MusicLib</a></p>
   </section>
 
   <hr />
@@ -167,6 +198,81 @@
       </figure>
     </div>
   </section>
+
+  <dialog id="lightbox" aria-label="Enlarged view">
+    <button type="button" class="lb-close" aria-label="Close">&times;</button>
+    <div class="lb-body"></div>
+  </dialog>
+
+  <script>
+    (function () {
+      var dlg = document.getElementById('lightbox');
+      var body = dlg.querySelector('.lb-body');
+
+      function show(node) {
+        body.innerHTML = '';
+        body.appendChild(node);
+        dlg.showModal();
+      }
+
+      // Click anywhere closes, except on the video itself (so play/pause still works)
+      dlg.addEventListener('click', function (e) {
+        if (e.target.tagName !== 'VIDEO') dlg.close();
+      });
+      dlg.addEventListener('close', function () {
+        var v = body.querySelector('video');
+        if (v) v.pause();
+        body.innerHTML = '';
+      });
+
+      // Images: click (or Enter/Space) to enlarge
+      document.querySelectorAll('.shots img').forEach(function (img) {
+        img.tabIndex = 0;
+        img.setAttribute('role', 'button');
+        function open() {
+          var big = new Image();
+          big.src = img.currentSrc || img.src;
+          big.alt = img.alt;
+          show(big);
+        }
+        img.addEventListener('click', open);
+        img.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+      });
+
+      // Videos: small expand button in the corner (the video itself keeps play/pause)
+      var icon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+                 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                 '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+      document.querySelectorAll('.shots figure').forEach(function (fig) {
+        var v = fig.querySelector('video');
+        if (!v) return;
+        fig.classList.add('has-video');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'expand';
+        btn.setAttribute('aria-label', 'Open video larger');
+        btn.innerHTML = icon;
+        btn.addEventListener('click', function () {
+          var t = v.currentTime;
+          v.pause();
+          var big = document.createElement('video');
+          big.src = v.currentSrc || v.querySelector('source').src;
+          big.controls = true;
+          big.loop = true;
+          big.muted = true;
+          big.autoplay = true;
+          big.setAttribute('playsinline', '');
+          big.addEventListener('loadedmetadata', function () { big.currentTime = t; });
+          show(big);
+        });
+        fig.appendChild(btn);
+      });
+
+      dlg.querySelector('.lb-close').addEventListener('click', function () { dlg.close(); });
+    })();
+  </script>
 
 </body>
 </html>
